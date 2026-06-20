@@ -1,11 +1,3 @@
-// ============================================================
-// CONFIG.JS - Pengaturan global & data artefak museum.
-// VERSI 2 LANTAI PENUH: lantai dasar (6 lukisan) + mezzanine
-// (6 lukisan), dihubungkan tangga spiral mengikuti kelengkungan
-// dinding silinder. Total 7 slot sudut per lantai: 1 untuk tangga,
-// 6 sisanya terisi penuh lukisan (tidak ada dinding kosong).
-// ============================================================
-
 const CONFIG = {
   roomRadius: 13,
   floorHeight: 4.5,

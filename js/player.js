@@ -1,11 +1,3 @@
-// ============================================================
-// PLAYER.JS - Kontrol pemain First Person: WASD movement, mouse
-// look, collision dinding silinder, DAN dukungan 2 LANTAI: deteksi
-// area tangga spiral (Y mengikuti kemiringan tangga) serta collision
-// radius berbeda untuk lantai 1 (penuh) vs lantai 2 (ring/mezzanine
-// dengan lubang void di tengah).
-// ============================================================
-
 const Player = (function () {
   let controls = null;
   let moveState = { forward: false, backward: false, left: false, right: false };

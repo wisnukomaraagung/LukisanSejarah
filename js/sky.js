@@ -1,9 +1,3 @@
-// ============================================================
-// SKY.JS - Procedural gradient sky (dipakai untuk skylight ambience
-// jika ada jendela/skylight di ruangan museum). Tidak wajib terlihat
-// langsung, tapi disiapkan untuk efek pencahayaan luar ruangan.
-// ============================================================
-
 function createSky(scene) {
   const vertexShader = `
     varying vec3 vWorldPosition;

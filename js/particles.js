@@ -1,9 +1,3 @@
-// ============================================================
-// PARTICLES.JS - Particle system efek "spotlight magic" / sparkle
-// yang melayang di atas tiap artefak penting. Memenuhi spesifikasi
-// soal poin 3.f (sistem partikel).
-// ============================================================
-
 const ParticleSystem = (function () {
   let systems = []; // { points, basePositions, speeds, anchor }
   let enabled = true;

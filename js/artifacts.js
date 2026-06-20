@@ -1,10 +1,3 @@
-// ============================================================
-// ARTIFACTS.JS - Pembuatan 6 lukisan sejarah yang menempel rata
-// pada dinding silinder museum (2 lantai). Setiap lukisan terdiri
-// dari bingkai, kanvas (presisi sesuai aspect ratio asli gambar),
-// dan plakat nama. Posisi Y mengikuti baseY (lantai 1 atau 2).
-// ============================================================
-
 const ArtifactBuilder = (function () {
   function build(scene) {
     const interactables = [];

@@ -1,9 +1,3 @@
-// ============================================================
-// MAIN.JS - Entry point. Menyatukan scene, kamera, renderer,
-// dan render loop. Mengatur alur start screen -> pointer lock ->
-// game loop berjalan.
-// ============================================================
-
 let scene, camera, renderer;
 let clock;
 let interactables = [];

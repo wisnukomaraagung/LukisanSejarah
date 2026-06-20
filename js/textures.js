@@ -67,11 +67,6 @@ const TextureManager = (function () {
       loader.load(
         TEXTURE_LIST[key],
         (tex) => {
-          // Default ClampToEdge supaya tekstur (terutama lukisan) tampil presisi
-          // tanpa tiling/wrap artifact di tepi. Untuk tekstur yang memang perlu
-          // diulang (lantai/dinding), repeat di-set manual lewat getMaterial()
-          // dan wrap-nya diubah ke RepeatWrapping saat itu.
-          tex.wrapS = THREE.ClampToEdgeWrapping;
           tex.wrapT = THREE.ClampToEdgeWrapping;
           tex.encoding = THREE.sRGBEncoding;
           cache[key] = tex;
@@ -79,7 +74,7 @@ const TextureManager = (function () {
         },
         undefined,
         () => {
-          // Gagal load -> fallback null, nanti dipakai warna solid
+
           console.warn(`[TextureManager] Gagal memuat tekstur "${key}" dari ${TEXTURE_LIST[key]}. Menggunakan warna fallback.`);
           cache[key] = null;
           _markLoaded();
@@ -94,8 +89,6 @@ const TextureManager = (function () {
     if (loadedCount >= totalToLoad && onCompleteCallback) onCompleteCallback();
   }
 
-  // Mengembalikan THREE.Material yang siap pakai untuk key tertentu.
-  // Jika tekstur tersedia -> pakai map. Jika tidak -> pakai warna solid.
   function getMaterial(key, options) {
     options = options || {};
     const tex = cache[key];
@@ -122,11 +115,6 @@ const TextureManager = (function () {
     return cache[key] || null;
   }
 
-  // Mengembalikan rasio aspek asli gambar tekstur (width / height).
-  // Dipakai supaya plane lukisan bisa dibuat presisi sesuai proporsi
-  // gambar aslinya, bukan dipaksa ukuran tetap (yang bikin gambar
-  // gepeng/stretch). Jika tekstur gagal dimuat, fallback ke rasio
-  // landscape standar 4:3 supaya tetap ada nilai default yang wajar.
   function getAspectRatio(key) {
     const tex = cache[key];
     if (tex && tex.image && tex.image.width && tex.image.height) {

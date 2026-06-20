@@ -1,9 +1,3 @@
-// ============================================================
-// UI.JS - Mengatur elemen HUD: info panel keterangan sejarah,
-// minimap, compass, prompt interaksi, dan NARASI SUARA otomatis
-// per lukisan (Web Speech API).
-// ============================================================
-
 const UIManager = (function () {
   const infoPanel = document.getElementById("infoPanel");
   const infoTitle = document.getElementById("infoTitle");
@@ -29,7 +23,7 @@ const UIManager = (function () {
     }
   }
 
-  // ---------- NARASI SUARA (Web Speech API) ----------
+  //NARASI SUARA
   function speak(text) {
     if (!narrationEnabled) return;
     if (!("speechSynthesis" in window)) return;

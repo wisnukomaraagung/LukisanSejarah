@@ -1,10 +1,3 @@
-// ============================================================
-// ROOM.JS - Konstruksi ruangan galeri museum 2 LANTAI berbentuk
-// silinder. Lantai dasar penuh, lantai 2 berbentuk RING (donat,
-// ada lubang di tengah supaya kelihatan tembus ke lantai dasar),
-// dihubungkan TANGGA SPIRAL yang mengikuti kelengkungan dinding.
-// ============================================================
-
 const RoomBuilder = (function () {
   function build(scene) {
     const R = CONFIG.roomRadius;
