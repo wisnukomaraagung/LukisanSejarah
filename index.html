@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Museum Sejarah Interaktif - Simulasi Edukasi Grafika Komputer</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #000; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  #canvasContainer { position: fixed; top: 0; left: 0; width: 100%; height: 100%; }
+  canvas { display: block; }
+
+  /* ===== Crosshair ===== */
+  #crosshair {
+    position: fixed; top: 50%; left: 50%;
+    width: 6px; height: 6px;
+    margin: -3px 0 0 -3px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.8);
+    box-shadow: 0 0 4px rgba(0,0,0,0.8);
+    pointer-events: none;
+    z-index: 50;
+  }
+
+  /* ===== Start / Blocker Screen ===== */
+  #blocker {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: radial-gradient(ellipse at center, #2b1f14 0%, #0a0805 100%);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 200;
+  }
+  #startPanel {
+    text-align: center; color: #e8d9b5;
+    padding: 40px 50px;
+    border: 2px solid #b8954f;
+    background: rgba(20,14,8,0.85);
+    border-radius: 8px;
+    max-width: 90%;
+  }
+  #startPanel h1 {
+    font-size: 28px; letter-spacing: 2px; margin-bottom: 10px;
+    color: #d4af6a; text-transform: uppercase;
+  }
+  #startPanel p { font-size: 14px; margin: 6px 0; color: #cbb98a; line-height: 1.5; }
+  #startBtn {
+    margin-top: 20px; padding: 12px 35px;
+    background: linear-gradient(180deg, #c9a35c, #9c7b3c);
+    border: none; border-radius: 4px;
+    color: #1a1208; font-weight: bold; font-size: 16px;
+    cursor: pointer; letter-spacing: 1px;
+  }
+  #startBtn:hover { filter: brightness(1.1); }
+
+  /* ===== HUD ===== */
+  #hud {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 40;
+  }
+  #compass {
+    position: absolute; top: 16px; left: 50%; transform: translateX(-50%);
+    width: 220px; height: 28px;
+    background: rgba(20,14,8,0.6); border: 1px solid #8a703f;
+    border-radius: 4px; overflow: hidden;
+  }
+  #compassStrip {
+    position: absolute; top: 0; left: 0; height: 100%;
+    display: flex; align-items: center;
+    color: #e8d9b5; font-size: 12px; letter-spacing: 4px;
+    white-space: nowrap; padding-left: 110px;
+  }
+  #minimapWrap {
+    position: absolute; top: 16px; right: 16px;
+    width: 150px; height: 150px;
+    background: rgba(20,14,8,0.75);
+    border: 2px solid #8a703f; border-radius: 6px;
+  }
+  #minimap { width: 100%; height: 100%; display: block; }
+
+  #infoPanel {
+    position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%);
+    width: min(560px, 86%);
+    background: rgba(20,14,8,0.92);
+    border: 1px solid #b8954f;
+    border-radius: 6px;
+    padding: 16px 20px;
+    color: #f0e6c8;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  #infoPanel.visible { opacity: 1; }
+  #infoPanel h2 { font-size: 17px; color: #d4af6a; margin-bottom: 6px; }
+  #infoPanel p { font-size: 13px; line-height: 1.5; color: #d8cba6; }
+  #infoPanel .meta { font-size: 11px; color: #9c8a5e; margin-top: 8px; font-style: italic; }
+
+  #promptHint {
+    position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%);
+    color: #e8d9b5; font-size: 13px;
+    background: rgba(20,14,8,0.7); padding: 6px 14px; border-radius: 4px;
+    opacity: 0; transition: opacity 0.2s ease;
+  }
+  #promptHint.visible { opacity: 1; }
+
+  #loadingOverlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: #0a0805; display: flex; align-items: center; justify-content: center;
+    flex-direction: column; z-index: 300; color: #d4af6a;
+  }
+  #loadingBarOuter { width: 260px; height: 8px; background: #2b1f14; border-radius: 4px; margin-top: 14px; overflow: hidden; }
+  #loadingBarInner { width: 0%; height: 100%; background: linear-gradient(90deg,#9c7b3c,#d4af6a); transition: width 0.2s; }
+</style>
+</head>
+<body>
+
+<div id="loadingOverlay">
+  <div style="font-size:18px;letter-spacing:2px;">MEMUAT MUSEUM...</div>
+  <div id="loadingBarOuter"><div id="loadingBarInner"></div></div>
+</div>
+
+<div id="canvasContainer"></div>
+<div id="crosshair"></div>
+
+<div id="hud">
+  <div id="compass"><div id="compassStrip">N&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NE&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;E&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SE&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;S&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SW&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;W&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;NW&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;N</div></div>
+  <div id="minimapWrap"><canvas id="minimap" width="150" height="150"></canvas></div>
+  <div id="infoPanel">
+    <h2 id="infoTitle">-</h2>
+    <p id="infoDesc">-</p>
+    <div class="meta" id="infoMeta">-</div>
+  </div>
+  <div id="promptHint">Tekan [E] untuk melihat keterangan</div>
+
+
+</div>
+
+<div id="blocker">
+  <div id="startPanel">
+    <h1>Museum Sejarah Interaktif</h1>
+    <p>Simulasi Edukasi Berbasis Grafika Komputer — Three.js</p>
+    <p>WASD untuk berjalan &middot; Mouse untuk melihat sekeliling &middot; E untuk membaca keterangan benda</p>
+    <button id="startBtn">MULAI JELAJAH</button>
+  </div>
+</div>
+
+<!-- Three.js r134 (classic, non-module, global THREE) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+<script src="https://unpkg.com/three@0.134.0/examples/js/controls/PointerLockControls.js"></script>ontrols.js"></script>
+
+<script src="js/config.js"></script>
+<script src="js/sky.js"></script>
+<script src="js/textures.js"></script>
+<script src="js/room.js"></script>
+<script src="js/artifacts.js"></script>
+<script src="js/particles.js"></script>
+<script src="js/player.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+
+</body>
+</html>
