@@ -19,7 +19,7 @@ const RoomBuilder = (function () {
 
   function buildFloor1(scene, R) {
     const floorMat = TextureManager.getMaterial("floor", { repeat: [6, 6], roughness: 0.9 });
-    const floorGeo = new THREE.CircleGeometry(R, 48);
+    const floorGeo = new THREE.CircleGeometry(R, 32);
     const floor = new THREE.Mesh(floorGeo, floorMat);
     floor.rotation.x = -Math.PI / 2;
     floor.position.set(0, 0, 0);
@@ -31,7 +31,7 @@ const RoomBuilder = (function () {
     const innerR = CONFIG.mezzanineInnerRadius;
     const outerR = CONFIG.mezzanineOuterRadius;
 
-    const ringGeo = new THREE.RingGeometry(innerR, outerR, 48, 1);
+    const ringGeo = new THREE.RingGeometry(innerR, outerR, 32, 1);
     const floorMat = TextureManager.getMaterial("floor", { repeat: [6, 6], roughness: 0.9 });
     const mezzanine = new THREE.Mesh(ringGeo, floorMat);
     mezzanine.rotation.x = -Math.PI / 2;
@@ -46,7 +46,7 @@ const RoomBuilder = (function () {
     underside.position.set(0, floor2Y - 0.15, 0);
     scene.add(underside);
 
-    const edgeGeo = new THREE.CylinderGeometry(innerR, innerR, 0.15, 48, 1, true);
+    const edgeGeo = new THREE.CylinderGeometry(innerR, innerR, 0.15, 32, 1, true);
     const edgeMat = TextureManager.getMaterial("pedestal", { repeat: [8, 1], roughness: 0.6 });
     edgeMat.side = THREE.DoubleSide;
     const edge = new THREE.Mesh(edgeGeo, edgeMat);
@@ -56,7 +56,7 @@ const RoomBuilder = (function () {
 
   function buildOuterWalls(scene, R, totalHeight) {
     const wallMat = TextureManager.getMaterial("wall", { repeat: [14, 2.2], roughness: 0.85 });
-    const wallGeo = new THREE.CylinderGeometry(R, R, totalHeight, 48, 1, true);
+    const wallGeo = new THREE.CylinderGeometry(R, R, totalHeight, 32, 1, true);
     const wall = new THREE.Mesh(wallGeo, wallMat);
     wall.position.set(0, totalHeight / 2, 0);
     wall.material.side = THREE.BackSide;
@@ -65,7 +65,7 @@ const RoomBuilder = (function () {
 
   function buildCeiling(scene, R, totalHeight) {
     const ceilingMat = TextureManager.getMaterial("ceiling", { repeat: [6, 6], roughness: 1.0 });
-    const ceilingGeo = new THREE.CircleGeometry(R, 48);
+    const ceilingGeo = new THREE.CircleGeometry(R, 32);
     const ceiling = new THREE.Mesh(ceilingGeo, ceilingMat);
     ceiling.rotation.x = Math.PI / 2;
     ceiling.position.set(0, totalHeight, 0);
@@ -74,8 +74,8 @@ const RoomBuilder = (function () {
 
   function buildRailing(scene, floor2Y) {
     const innerR = CONFIG.mezzanineInnerRadius;
-    const railMat = new THREE.MeshStandardMaterial({ color: 0x2a2014, roughness: 0.4, metalness: 0.6 });
-    const postCount = 24;
+    const railMat = new THREE.MeshBasicMaterial({ color: 0x2a2014 });
+    const postCount = 14;
     const railHeight = 0.9;
 
     for (let i = 0; i < postCount; i++) {
@@ -86,13 +86,13 @@ const RoomBuilder = (function () {
       const px = Math.sin(angle) * innerR;
       const pz = -Math.cos(angle) * innerR;
 
-      const postGeo = new THREE.CylinderGeometry(0.025, 0.025, railHeight, 6);
+      const postGeo = new THREE.CylinderGeometry(0.025, 0.025, railHeight, 5);
       const post = new THREE.Mesh(postGeo, railMat);
       post.position.set(px, floor2Y + railHeight / 2, pz);
       scene.add(post);
     }
 
-    const segments = 64;
+    const segments = 32;
     const points = [];
     for (let i = 0; i <= segments; i++) {
       const angle = (i / segments) * Math.PI * 2;
@@ -105,11 +105,11 @@ const RoomBuilder = (function () {
     for (let i = 0; i < points.length - 1; i++) {
       const a = points[i];
       const b = points[i + 1];
-      if (a.distanceTo(b) > 1.5) continue;
+      if (a.distanceTo(b) > 2.2) continue;
       const mid = a.clone().lerp(b, 0.5);
       const dir = b.clone().sub(a);
       const len = dir.length();
-      const railGeo = new THREE.CylinderGeometry(0.03, 0.03, len, 6);
+      const railGeo = new THREE.CylinderGeometry(0.03, 0.03, len, 5);
       const rail = new THREE.Mesh(railGeo, railMat);
       rail.position.copy(mid);
       rail.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
@@ -127,7 +127,7 @@ const RoomBuilder = (function () {
   function buildStairs(scene, floor2Y) {
     const R = CONFIG.roomRadius;
     const stairRadius = R - CONFIG.stairWidth / 2 - 0.3;
-    const stepCount = 22;
+    const stepCount = 14;
     const angleSpan = CONFIG.stairAngleSpan;
     const startAngle = STAIR_CENTER_ANGLE - angleSpan / 2;
 
@@ -141,17 +141,16 @@ const RoomBuilder = (function () {
       const px = Math.sin(angle) * stairRadius;
       const pz = -Math.cos(angle) * stairRadius;
 
-      const stepGeo = new THREE.BoxGeometry(CONFIG.stairWidth, 0.18, 0.42);
+      const stepGeo = new THREE.BoxGeometry(CONFIG.stairWidth, 0.18, 0.6);
       const step = new THREE.Mesh(stepGeo, stepMat);
       step.position.set(px, y, pz);
       step.rotation.y = angle;
-      step.castShadow = true;
       step.receiveShadow = true;
       scene.add(step);
     }
 
-    const railMat = new THREE.MeshStandardMaterial({ color: 0x2a2014, roughness: 0.4, metalness: 0.6 });
-    const handrailSegments = 30;
+    const railMat = new THREE.MeshBasicMaterial({ color: 0x2a2014 });
+    const handrailSegments = 14;
     let prevPoint = null;
     for (let i = 0; i <= handrailSegments; i++) {
       const t = i / handrailSegments;
@@ -166,7 +165,7 @@ const RoomBuilder = (function () {
         const dir = point.clone().sub(prevPoint);
         const len = dir.length();
         const mid = prevPoint.clone().lerp(point, 0.5);
-        const segGeo = new THREE.CylinderGeometry(0.03, 0.03, len, 6);
+        const segGeo = new THREE.CylinderGeometry(0.03, 0.03, len, 5);
         const seg = new THREE.Mesh(segGeo, railMat);
         seg.position.copy(mid);
         seg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());

@@ -1,16 +1,22 @@
+// ============================================================
+// TEXTURES.JS - Loader tekstur terpusat.
+// ============================================================
+
 const TextureManager = (function () {
   const loader = new THREE.TextureLoader();
   const cache = {};
+  const aspectCache = {};
+  const sourceCache = {};
+
+  const MAX_TEXTURE_SIZE = 1024;
 
   const TEXTURE_LIST = {
-    // Tekstur ruangan
     floor: "textures/floor.jpg",
     wall: "textures/wall.jpg",
     ceiling: "textures/ceiling.jpg",
     pedestal: "textures/pedestal.jpg",
     plaque: "textures/plaque.jpg",
 
-    // Tekstur 12 lukisan sejarah
     proklamasi: "textures/lukisan1.jpg",
     majapahit: "textures/lukisan2.jpg",
     sriwijaya: "textures/lukisan7.jpg",
@@ -22,9 +28,9 @@ const TextureManager = (function () {
     surabaya: "textures/lukisan10.jpg",
     rempah: "textures/lukisan6.jpg",
     kaa: "textures/lukisan11.jpg",
-    reformasi: "textures/lukisan12.webp",
-};
-  // Warna fallback
+    reformasi: "textures/lukisan12.jpg",
+  };
+
   const FALLBACK_COLORS = {
     floor: 0x4a3a28,
     wall: 0xc9bd9a,
@@ -33,14 +39,14 @@ const TextureManager = (function () {
     plaque: 0xc4a868,
     proklamasi: 0x8a2e2e,
     majapahit: 0x7a5a2e,
-    diponegoro: 0x4a4a2e,
-    borobudur: 0x6b5a3e,
-    sumpahpemuda: 0x2e5a7a,
-    rempah: 0x3e6b4a,
     sriwijaya: 0x5a3e7a,
+    diponegoro: 0x4a4a2e,
     prambanan: 0x7a6a3e,
     voc: 0x3e3a2e,
+    borobudur: 0x6b5a3e,
+    sumpahpemuda: 0x2e5a7a,
     surabaya: 0x8a3e2e,
+    rempah: 0x3e6b4a,
     kaa: 0x2e6b6a,
     reformasi: 0x5a2e2e,
   };
@@ -64,23 +70,59 @@ const TextureManager = (function () {
     }
 
     keys.forEach((key) => {
-      loader.load(
-        TEXTURE_LIST[key],
-        (tex) => {
-          tex.wrapT = THREE.ClampToEdgeWrapping;
-          tex.encoding = THREE.sRGBEncoding;
-          cache[key] = tex;
-          _markLoaded();
-        },
-        undefined,
-        () => {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
 
-          console.warn(`[TextureManager] Gagal memuat tekstur "${key}" dari ${TEXTURE_LIST[key]}. Menggunakan warna fallback.`);
-          cache[key] = null;
-          _markLoaded();
-        }
-      );
+      img.onload = () => {
+        aspectCache[key] = img.naturalWidth / img.naturalHeight;
+
+        const result = buildOptimizedTexture(img);
+        cache[key] = result.texture;
+        sourceCache[key] = result.source;
+        _markLoaded();
+      };
+
+      img.onerror = () => {
+        console.warn(`[TextureManager] Gagal memuat tekstur "${key}" dari ${TEXTURE_LIST[key]}. Menggunakan warna fallback.`);
+        cache[key] = null;
+        _markLoaded();
+      };
+
+      img.src = TEXTURE_LIST[key];
     });
+  }
+
+  function buildOptimizedTexture(img) {
+    const w = img.naturalWidth;
+    const h = img.naturalHeight;
+    const longSide = Math.max(w, h);
+
+    let sourceForTexture = img;
+
+    if (longSide > MAX_TEXTURE_SIZE) {
+      const scale = MAX_TEXTURE_SIZE / longSide;
+      const targetW = Math.round(w * scale);
+      const targetH = Math.round(h * scale);
+
+      const canvas = document.createElement("canvas");
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(img, 0, 0, targetW, targetH);
+      sourceForTexture = canvas;
+    }
+
+    const tex = new THREE.Texture(sourceForTexture);
+    tex.needsUpdate = true;
+    tex.wrapS = THREE.ClampToEdgeWrapping;
+    tex.wrapT = THREE.ClampToEdgeWrapping;
+    tex.encoding = THREE.sRGBEncoding;
+    tex.minFilter = THREE.LinearFilter;
+    tex.generateMipmaps = false;
+    tex.anisotropy = 1;
+    return { texture: tex, source: sourceForTexture };
   }
 
   function _markLoaded() {
@@ -103,6 +145,9 @@ const TextureManager = (function () {
         tex.wrapS = THREE.RepeatWrapping;
         tex.wrapT = THREE.RepeatWrapping;
         tex.repeat.set(options.repeat[0], options.repeat[1]);
+        tex.generateMipmaps = true;
+        tex.minFilter = THREE.LinearMipmapLinearFilter;
+        tex.needsUpdate = true;
       }
     } else {
       matParams.color = FALLBACK_COLORS[key] !== undefined ? FALLBACK_COLORS[key] : 0x999999;
@@ -115,10 +160,13 @@ const TextureManager = (function () {
     return cache[key] || null;
   }
 
+  function getImageSource(key) {
+    return sourceCache[key] || null;
+  }
+
   function getAspectRatio(key) {
-    const tex = cache[key];
-    if (tex && tex.image && tex.image.width && tex.image.height) {
-      return tex.image.width / tex.image.height;
+    if (aspectCache[key] && isFinite(aspectCache[key]) && aspectCache[key] > 0) {
+      return aspectCache[key];
     }
     return 4 / 3;
   }
@@ -128,6 +176,7 @@ const TextureManager = (function () {
     getMaterial: getMaterial,
     getTexture: getTexture,
     getAspectRatio: getAspectRatio,
+    getImageSource: getImageSource,
     TEXTURE_LIST: TEXTURE_LIST,
   };
 })();

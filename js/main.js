@@ -14,11 +14,11 @@ function initScene() {
   );
   camera.position.set(0, CONFIG.playerHeight, 0);
 
-  renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.outputEncoding = THREE.sRGBEncoding;
   document.getElementById("canvasContainer").appendChild(renderer.domElement);
 
@@ -86,16 +86,6 @@ function setupStartScreen() {
 }
 
 function init() {
-  // Guard: pastikan PointerLockControls sudah ter-load sebelum lanjut
-  if (typeof THREE === "undefined") {
-    document.querySelector("#loadingOverlay div").textContent = "ERROR: Three.js gagal dimuat. Periksa koneksi internet.";
-    return;
-  }
-  if (typeof THREE.PointerLockControls === "undefined") {
-    document.querySelector("#loadingOverlay div").textContent = "ERROR: PointerLockControls gagal dimuat. Periksa koneksi internet.";
-    return;
-  }
-
   initScene();
 
   TextureManager.loadAll(
@@ -103,22 +93,17 @@ function init() {
       UIManager.setLoadingProgress(loaded, total);
     },
     () => {
-      try {
-        buildWorld();
+      buildWorld();
 
-        const controls = Player.init(camera, renderer.domElement);
-        scene.add(controls.getObject());
+      const controls = Player.init(camera, renderer.domElement);
+      scene.add(controls.getObject());
 
-        UIManager.init();
-        setupInteraction();
-        setupStartScreen();
+      UIManager.init();
+      setupInteraction();
+      setupStartScreen();
 
-        UIManager.hideLoadingOverlay();
-        animate();
-      } catch (err) {
-        console.error("[Museum] Error saat inisialisasi:", err);
-        document.querySelector("#loadingOverlay div").textContent = "ERROR: " + err.message;
-      }
+      UIManager.hideLoadingOverlay();
+      animate();
     }
   );
 

@@ -8,7 +8,7 @@ const CONFIG = {
   playerHeight: 1.7,
   paintingWidth: 2.2,
   paintingHeight: 1.6,
-  paintingWallOffset: 0.06,
+  paintingWallOffset: 0.25,
 
   mezzanineInnerRadius: 6.5,
   mezzanineOuterRadius: 13,
